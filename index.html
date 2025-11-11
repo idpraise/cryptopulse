@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#14f195"/>
+  <title>Crypto & Weather Dashboard</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Crypto%20%26%20Weather%22,%22short_name%22:%22C%26W%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22#0a0b2a%22,%22theme_color%22:%22#14f195%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%B0%E2%98%81%3C/text%3E%3C/svg%3E%22,%22sizes%22:%2296x96%22}]}">
+  <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%92%B0</text></svg>">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css"/>
+
+  <!-- Push Notifications (VAPID) -->
+  <script>
+    if ('serviceWorker' in navigator && 'PushManager' in window) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => {
+            console.log('SW registered');
+            return reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array('BO0t3...YOUR_VAPID_PUBLIC_KEY_HERE...')
+            });
+          })
+          .catch(err => console.log('Push error:', err));
+      });
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      return Uint8Array.from([...rawData].map(char => char.charCodeAt(0)));
+    }
+  </script>
+</head>
+<body data-theme="dark">
+
+ 
+
+  <header>
+    <div class="header-content">
+      <div class="logo">Crypto & Weather</div>
+      <div class="header-buttons">
+        <button class="btn-toggle" id="themeToggle">Light</button>
+        <button class="btn-toggle" id="cryptoToggle">Crypto</button>
+        <button class="btn-toggle" id="weatherToggle">Weather</button>
+        <button class="btn-toggle" id="solMode">SOL Only</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CRYPTO PANEL -->
+  <section class="section">
+    <div class="panel show" id="cryptoPanel">
+      <div class="panel-header">Crypto Market</div>
+      <div class="panel-body">
+        <div class="global-stats">
+          <div class="stat-card"><div id="totalMarketCap" class="stat-value">$--</div><div class="stat-label">Market Cap</div></div>
+          <div class="stat-card"><div id="btcDominance" class="stat-value">--%</div><div class="stat-label">BTC Dominance</div></div>
+          <div class="stat-card"><div id="totalVolume" class="stat-value">$--</div><div class="stat-label">24h Volume</div></div>
+        </div>
+
+        <input type="text" id="coinSearch" placeholder="Search any coin..." class="search-input"/>
+
+        <h3 class="section-title">Top 10 Coins</h3>
+        <table id="coinsTable">
+          <thead><tr><th>Rank</th><th>Name</th><th>Price</th><th>24h</th><th>Market Cap</th><th>Volume</th><th>Chart</th></tr></thead>
+          <tbody><tr><td colspan="7" class="loading"><span class="spinner"></span>Loading...</td></tr></tbody>
+        </table>
+
+        <div class="trending">
+          <div>
+            <h3 class="section-title">Top Gainers (7d)</h3>
+            <div id="gainers" class="trend-list"></div>
+          </div>
+          <div>
+            <h3 class="section-title">Top Losers (7d)</h3>
+            <div id="losers" class="trend-list"></div>
+          </div>
+        </div>
+
+        <div id="newsPanel" style="margin-top:30px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEATHER PANEL -->
+  <section class="section">
+    <div class="panel" id="weatherPanel">
+      <div class="panel-header">Weather</div>
+      <div class="panel-body">
+        <div class="search-box">
+          <input type="text" id="city" placeholder="Enter city (e.g., London)" autocomplete="off"/>
+          <button id="searchBtn">Search</button>
+        </div>
+        <div id="weather-info" class="loading"><span class="spinner"></span> Loading weather...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    Auto-refresh every 5 min • Powered by CoinGecko, WeatherAPI •
+    <small>Current time (WAT): <span id="clock"></span></small>
+
+    <div class="footer-actions">
+      <div>
+        <button class="btn-toggle" id="dlMobile">Download for Mobile</button>
+        <button class="btn-toggle" id="dlLaptop">Download for Laptop</button>
+      </div>
+      <div>
+        <button class="btn-toggle" id="shareBtn">Share App</button>
+        <button class="btn-toggle" id="walletBtn">Copy My Wallet</button>
+      </div>
+      <div>
+        <a href="https://twitter.com/innov8ivemind" target="_blank" class="twitter-link">
+          Created by @innov8ivemind
+        </a>
+      </div>
+      <div style="margin-top:10px;font-size:0.9em;">
+        Made with <span style="color:#ff0000">Love</span> in <strong>Nigeria</strong>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INSTALL GUIDE MODAL -->
+  <div id="installGuide">
+    <div class="modal">
+      <h3 id="guideTitle"></h3>
+      <p id="guideText"></p>
+      <button class="btn-toggle" onclick="document.getElementById('installGuide').style.display='none'">Got it</button>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="app.js"></script>
+</body>
+</html>
